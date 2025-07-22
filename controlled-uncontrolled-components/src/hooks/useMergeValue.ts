@@ -1,21 +1,32 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { isUndefined } from '../utils/is';
-import usePrevious from './usePrevious';
+import React, {
+  useState,
+  useEffect,
+  useRef,
+  useCallback,
+  type SetStateAction,
+} from "react";
+import { isUndefined, isFunction } from "../utils/is";
+import usePrevious from "./usePrevious";
 
 export default function useMergeValue<T>(
   defaultStateValue: T, // 组件自身的默认值
   props?: {
     defaultValue?: T;
     value?: T;
+    onChange?: (value: T) => void;
   }
 ): [T, React.Dispatch<React.SetStateAction<T>>, T] {
-  const { defaultValue, value } = props || {};
+  const { defaultValue, value: propsValue, onChange } = props || {};
   const isFirstRenderRef = useRef(true);
-  const prevPropsValue = usePrevious(value);
+  const prevPropsValue = usePrevious(propsValue);
 
   // 组件内部状态：优先受控 value > 非受控 defaultValue > 组件默认值
   const [stateValue, setStateValue] = useState<T>(
-    !isUndefined(value) ? value : !isUndefined(defaultValue) ? defaultValue : defaultStateValue
+    !isUndefined(propsValue)
+      ? propsValue
+      : !isUndefined(defaultValue)
+      ? defaultValue
+      : defaultStateValue
   );
 
   useEffect(() => {
@@ -32,12 +43,25 @@ export default function useMergeValue<T>(
      *  prevPropsValue !== value: https://github.com/arco-design/arco-design/issues/1686
      *  react18 严格模式下 useEffect 执行两次，可能出现 defaultValue 不生效的问题。
      */
-    if (value === undefined && prevPropsValue !== value) {
-      setStateValue(value!);
+    if (propsValue === undefined && prevPropsValue !== propsValue) {
+      setStateValue(propsValue!);
     }
-  }, [value, prevPropsValue]);
+  }, [propsValue, prevPropsValue]);
 
-  const mergedValue = isUndefined(value) ? stateValue : value;
+  const setState = useCallback(
+    (value: SetStateAction<T>) => {
+      const res = isFunction(value) 
+        ? (value as (prevState: T) => T)(stateValue)
+        : value as T;
+      if (isUndefined(propsValue)) {
+        setStateValue(res);
+      }
+      onChange?.(res);
+    },
+    [stateValue, propsValue, onChange]
+  );
 
-  return [mergedValue, setStateValue, stateValue];
+  const mergedValue = isUndefined(propsValue) ? stateValue : propsValue;
+
+  return [mergedValue, setState, stateValue];
 }

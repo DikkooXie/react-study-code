@@ -7,27 +7,13 @@ interface CalendarProps{
   onChange?: (date: Date) => void;
 }
 function Calendar(props: CalendarProps) {
-  
-  const {
-    value: propsValue,
-    onChange
-  } = props;
-
   const [mergeValue, setMergeValue] = useMergeValue(new Date(), props)
-
-  function changeValue(date: Date) {
-    if (propsValue === undefined) {
-      setMergeValue(date)
-    }
-    onChange?.(date);
-  } 
-
 
   return <div style={{ display: 'flex', gap: '10px' }}>
     {mergeValue?.toLocaleDateString()}
-    <button onClick={()=> {changeValue(new Date('2024-5-1'))}}>2023-5-1</button>
-    <button onClick={()=> {changeValue(new Date('2024-5-2'))}}>2023-5-2</button>
-    <button onClick={()=> {changeValue(new Date('2024-5-3'))}}>2023-5-3</button>
+    <button onClick={()=> {setMergeValue(new Date('2024-5-1'))}}>2023-5-1</button>
+    <button onClick={()=> {setMergeValue(new Date('2024-5-2'))}}>2023-5-2</button>
+    <button onClick={()=> {setMergeValue(new Date('2024-5-3'))}}>2023-5-3</button>
   </div>
 }
 
