@@ -1,20 +1,17 @@
 import { useState } from "react"
 
 interface CalendarProps{
-  defaultValue?: Date;
+  value: Date;
   onChange?: (date: Date) => void;
 }
 function Calendar(props: CalendarProps) {
   
   const {
-    defaultValue = new Date(),
+    value,
     onChange
   } = props;
 
-  const [value, setValue] = useState(defaultValue);
-
   function changeValue(date: Date) {
-    setValue(date);
     onChange?.(date);
   } 
 
@@ -28,8 +25,10 @@ function Calendar(props: CalendarProps) {
 }
 
 function TestCalendar() {
-  return <Calendar defaultValue={new Date('2024-5-1')} onChange={(date) => {
-    console.log(date.toLocaleDateString());
+  const [value, setValue] = useState(new Date('2024-5-1'))
+
+  return <Calendar value={value} onChange={(date) => {
+    setValue(date)
   }}/>
 }
 
