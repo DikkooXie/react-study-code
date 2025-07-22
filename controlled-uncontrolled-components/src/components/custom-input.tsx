@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react"
+import { useState } from "react"
+import useMergeValue from "../hooks/useMergeValue"
 
 interface CalendarProps{
   value?: Date;
@@ -9,26 +10,14 @@ function Calendar(props: CalendarProps) {
   
   const {
     value: propsValue,
-    defaultValue = new Date(),
     onChange
   } = props;
 
-  const [value, setValue] = useState(propsValue || defaultValue)
-  const isFirstRender = useRef(true);
-
-  useEffect(() => {
-    if (propsValue === undefined && isFirstRender.current) {
-      isFirstRender.current = false
-      return
-    }
-    setValue(propsValue!)
-  }, [propsValue])
-
-  const mergeValue = propsValue === undefined ? value : propsValue
+  const [mergeValue, setMergeValue] = useMergeValue(new Date(), props)
 
   function changeValue(date: Date) {
     if (propsValue === undefined) {
-      setValue(date)
+      setMergeValue(date)
     }
     onChange?.(date);
   } 
